@@ -1,0 +1,166 @@
+/* variables + base styles */
+
+:root {
+  --bg: #f4efe6;
+  --surface: #fffdf8;
+  --border: #e6dfd2;
+  --border-strong: #d6cdbd;
+  --text: #1d1b18;
+  --text-muted: #7a7268;
+
+  --ink: #1d1b18;
+  --ink-hover: #36322c;
+  --accent: #e2602b;
+  --accent-soft: #fbe4d8;
+
+  --danger: #c93c37;
+  --danger-soft: #fae3e1;
+
+  --high: #d9473f;
+  --high-soft: #fbe3e0;
+  --medium: #d98a1c;
+  --medium-soft: #fbedd6;
+  --low: #3f8f5d;
+  --low-soft: #e1f0e5;
+
+  --on-ink: #fff;
+  --input-bg: #fff;
+  --placeholder: #aaa196;
+  --completed-bg: #faf6ef;
+  --focus-ring: rgba(29, 27, 24, 0.08);
+  --danger-border: #eab6b2;
+  --overlay: rgba(29, 27, 24, 0.4);
+  --card-shadow: 0 1px 2px rgba(60, 45, 25, 0.05), 0 4px 10px rgba(60, 45, 25, 0.05);
+  --card-shadow-hover: 0 2px 4px rgba(60, 45, 25, 0.06), 0 8px 14px rgba(60, 45, 25, 0.1);
+
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
+  --radius: 18px;
+  --radius-small: 10px;
+  --shadow: 0 1px 2px rgba(60, 45, 25, 0.05), 0 6px 20px rgba(60, 45, 25, 0.06);
+  --shadow-hover: 0 2px 4px rgba(60, 45, 25, 0.06), 0 16px 34px rgba(60, 45, 25, 0.12);
+  --transition: 0.2s ease;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition), transform var(--transition);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-small {
+  padding: 5px 14px;
+  font-size: 13px;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--ink-hover);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b0322e;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--ink);
+}
+
+/* text buttons on the cards */
+.link-btn {
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.link-btn:hover {
+  color: var(--text);
+}
+
+.link-btn--danger:hover {
+  color: var(--danger);
+}

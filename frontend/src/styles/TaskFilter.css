@@ -1,0 +1,102 @@
+.task-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filter-tabs {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.filter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition),
+    border-color var(--transition);
+}
+
+.filter-tab:hover {
+  border-color: var(--ink);
+}
+
+.filter-tab--active,
+.filter-tab--active:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.filter-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.filter-tab--active .filter-count {
+  color: inherit;
+  opacity: 0.65;
+}
+
+.filter-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.filter-search,
+.filter-sort {
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.filter-search {
+  width: 220px;
+}
+
+.filter-search::placeholder {
+  color: var(--placeholder);
+}
+
+.filter-sort {
+  cursor: pointer;
+}
+
+.filter-search:focus,
+.filter-sort:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+@media (max-width: 640px) {
+  .task-filter,
+  .filter-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 7px 8px;
+  }
+
+  .filter-search {
+    width: 100%;
+  }
+}
