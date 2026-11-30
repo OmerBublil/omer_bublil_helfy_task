@@ -98,7 +98,9 @@ function TaskList({ tasks, onToggle, onEdit, onDelete, onReorder, canDrag, empty
           >
             {shownTasks.map((task, i) => (
               <div
-                key={canSlide ? i : task.id}
+                // task id + position, so react doesn't reuse a card for a different task
+                // (otherwise colors like the green check animate from the old task)
+                key={`${task.id}-${i}`}
                 className={draggedId === task.id ? 'carousel-slide dragging' : 'carousel-slide'}
                 style={{ width: `${cardWidth}%` }}
                 draggable={canDrag}
