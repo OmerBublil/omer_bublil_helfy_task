@@ -40,3 +40,7 @@ export function deleteTask(id) {
 export function toggleTask(id) {
   return request(`/tasks/${id}/toggle`, { method: 'PATCH' });
 }
+
+export function reorderTasks(ids) {
+  return request('/tasks/reorder', { method: 'PUT', body: JSON.stringify({ ids }) });
+}

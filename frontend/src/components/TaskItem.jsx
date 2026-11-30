@@ -9,6 +9,24 @@ function formatDate(date) {
 }
 
 function TaskItem({ task, onToggle, onEdit, onDelete }) {
+  // today as YYYY-MM-DD (en-CA gives this format), so it can be compared to dueDate
+  const today = new Date().toLocaleDateString('en-CA');
+
+  let dueText = '';
+  let dueClass = 'due-chip';
+  if (task.dueDate) {
+    dueText = 'Due ' + formatDate(task.dueDate);
+    if (task.completed) {
+      dueClass += ' due-chip--done';
+    } else if (task.dueDate < today) {
+      dueText = 'Overdue - ' + formatDate(task.dueDate);
+      dueClass += ' due-chip--overdue';
+    } else if (task.dueDate === today) {
+      dueText = 'Due today';
+      dueClass += ' due-chip--today';
+    }
+  }
+
   return (
     <div className={`task-item task-item--${task.priority} ${task.completed ? 'task-item--completed' : ''}`}>
       <div className="task-item-top">
@@ -24,6 +42,8 @@ function TaskItem({ task, onToggle, onEdit, onDelete }) {
 
       <h3 className="task-item-title">{task.title}</h3>
       <p className="task-item-description">{task.description || 'No description'}</p>
+
+      {task.dueDate && <span className={dueClass}>{dueText}</span>}
 
       <div className="task-item-footer">
         <span className="task-item-date">Created {formatDate(task.createdAt)}</span>

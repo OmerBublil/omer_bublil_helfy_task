@@ -15,6 +15,21 @@ router.post('/', validateTask, (req, res) => {
   res.status(201).json(task);
 });
 
+// save the new order after drag and drop
+// has to be before /:id, otherwise "reorder" is treated as an id
+router.put('/reorder', (req, res) => {
+  const { ids } = req.body;
+  if (!Array.isArray(ids)) {
+    return res.status(400).json({ error: 'ids must be an array' });
+  }
+
+  const tasks = taskStore.reorder(ids);
+  if (!tasks) {
+    return res.status(400).json({ error: 'ids must match the existing tasks' });
+  }
+  res.json(tasks);
+});
+
 // update a task
 router.put('/:id', validateId, validateTask, (req, res) => {
   const task = taskStore.update(Number(req.params.id), req.body);

@@ -27,9 +27,11 @@ function TaskFilter({ filter, setFilter, counts, search, setSearch, sortBy, setS
           onChange={(e) => setSearch(e.target.value)}
         />
         <select className="filter-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <option value="manual">Custom order</option>
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="priority">Priority</option>
+          <option value="dueDate">Due date</option>
           <option value="title">Title (A-Z)</option>
         </select>
       </div>

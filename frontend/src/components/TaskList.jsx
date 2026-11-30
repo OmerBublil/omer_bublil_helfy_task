@@ -9,12 +9,13 @@ function getVisibleCount() {
   return 3;
 }
 
-function TaskList({ tasks, onToggle, onEdit, onDelete, emptyMessage }) {
+function TaskList({ tasks, onToggle, onEdit, onDelete, onReorder, canDrag, emptyMessage }) {
   const [startIndex, setStartIndex] = useState(0);
   const [moving, setMoving] = useState(0); // 1 = sliding to next, -1 = sliding to previous, 0 = not moving
   const [visibleCount, setVisibleCount] = useState(getVisibleCount());
   const [isPlaying, setIsPlaying] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
+  const [draggedId, setDraggedId] = useState(null);
 
   // only slide when there are more tasks than fit on the screen
   const canSlide = tasks.length > visibleCount;
@@ -33,12 +34,12 @@ function TaskList({ tasks, onToggle, onEdit, onDelete, emptyMessage }) {
     if (moving === 0) setMoving(-1);
   };
 
-  // autoplay, stops when the mouse is on the carousel
+  // autoplay, stops when the mouse is on the carousel or while dragging
   useEffect(() => {
-    if (!canSlide || !isPlaying || isHovered) return;
+    if (!canSlide || !isPlaying || isHovered || draggedId) return;
     const timer = setInterval(goNext, 4000);
     return () => clearInterval(timer);
-  }, [canSlide, isPlaying, isHovered, moving]);
+  }, [canSlide, isPlaying, isHovered, draggedId, moving]);
 
   // when the slide animation ends, move the index by one and put the track back in place
   // (without animation), so it looks like the cards kept going
@@ -46,6 +47,13 @@ function TaskList({ tasks, onToggle, onEdit, onDelete, emptyMessage }) {
     if (e.target !== e.currentTarget) return; // ignore the transitions of the cards inside
     setStartIndex((index) => (index + moving + tasks.length) % tasks.length);
     setMoving(0);
+  };
+
+  const handleDrop = (targetId) => {
+    if (draggedId && draggedId !== targetId) {
+      onReorder(draggedId, targetId);
+    }
+    setDraggedId(null);
   };
 
   if (tasks.length === 0) {
@@ -91,8 +99,16 @@ function TaskList({ tasks, onToggle, onEdit, onDelete, emptyMessage }) {
             {shownTasks.map((task, i) => (
               <div
                 key={canSlide ? i : task.id}
-                className="carousel-slide"
+                className={draggedId === task.id ? 'carousel-slide dragging' : 'carousel-slide'}
                 style={{ width: `${cardWidth}%` }}
+                draggable={canDrag}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('text/plain', task.id); // firefox needs this
+                  setDraggedId(task.id);
+                }}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => handleDrop(task.id)}
+                onDragEnd={() => setDraggedId(null)}
               >
                 <TaskItem task={task} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />
               </div>
@@ -116,6 +132,14 @@ function TaskList({ tasks, onToggle, onEdit, onDelete, emptyMessage }) {
             {isPlaying ? 'Pause' : 'Play'}
           </button>
         </div>
+      )}
+
+      {tasks.length > 1 && (
+        <p className="carousel-hint">
+          {canDrag
+            ? 'Drag a card onto another one to change the order'
+            : 'Choose "Custom order" to change the order by dragging'}
+        </p>
       )}
     </div>
   );

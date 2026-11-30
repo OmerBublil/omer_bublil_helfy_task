@@ -6,6 +6,7 @@ function TaskForm({ task, onSubmit, onCancel, submitLabel }) {
   const [title, setTitle] = useState(task ? task.title : '');
   const [description, setDescription] = useState(task ? task.description : '');
   const [priority, setPriority] = useState(task ? task.priority : 'medium');
+  const [dueDate, setDueDate] = useState(task && task.dueDate ? task.dueDate : '');
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -24,6 +25,7 @@ function TaskForm({ task, onSubmit, onCancel, submitLabel }) {
         title: title.trim(),
         description: description.trim(),
         priority,
+        dueDate: dueDate || null,
       });
 
       // clear the form after adding a new task
@@ -31,6 +33,7 @@ function TaskForm({ task, onSubmit, onCancel, submitLabel }) {
         setTitle('');
         setDescription('');
         setPriority('medium');
+        setDueDate('');
       }
     } catch (err) {
       setError(err.message);
@@ -59,6 +62,11 @@ function TaskForm({ task, onSubmit, onCancel, submitLabel }) {
             <option value="medium">Medium</option>
             <option value="high">High</option>
           </select>
+        </div>
+
+        <div className="form-field">
+          <label>Due date</label>
+          <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
         </div>
       </div>
 

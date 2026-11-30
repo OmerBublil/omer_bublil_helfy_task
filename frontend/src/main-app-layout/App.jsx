@@ -20,7 +20,11 @@ function sortTasks(tasks, sortBy) {
     sorted.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
   } else if (sortBy === 'title') {
     sorted.sort((a, b) => a.title.localeCompare(b.title));
+  } else if (sortBy === 'dueDate') {
+    // tasks without a due date go last
+    sorted.sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
   }
+  // 'manual' - keep the order from the server
 
   return sorted;
 }
@@ -30,8 +34,10 @@ function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [filter, setFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('newest');
+  // filter, sort and theme are saved in localStorage so they stay after a refresh
+  const [filter, setFilter] = useState(localStorage.getItem('filter') || 'all');
+  const [sortBy, setSortBy] = useState(localStorage.getItem('sortBy') || 'manual');
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
   const [search, setSearch] = useState('');
 
   const [editingTask, setEditingTask] = useState(null);
@@ -41,6 +47,13 @@ function App() {
   useEffect(() => {
     loadTasks();
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem('filter', filter);
+    localStorage.setItem('sortBy', sortBy);
+    localStorage.setItem('theme', theme);
+    document.documentElement.dataset.theme = theme;
+  }, [filter, sortBy, theme]);
 
   const loadTasks = async () => {
     setIsLoading(true);
@@ -93,6 +106,23 @@ function App() {
     }
   };
 
+  // move the dragged task to the place of the task it was dropped on
+  const handleReorder = async (draggedId, targetId) => {
+    const newTasks = [...tasks];
+    const fromIndex = newTasks.findIndex((task) => task.id === draggedId);
+    const toIndex = newTasks.findIndex((task) => task.id === targetId);
+    const [movedTask] = newTasks.splice(fromIndex, 1);
+    newTasks.splice(toIndex, 0, movedTask);
+
+    setTasks(newTasks);
+    try {
+      await taskService.reorderTasks(newTasks.map((task) => task.id));
+    } catch (err) {
+      showMessage(err.message, 'error');
+      loadTasks(); // get the real order back from the server
+    }
+  };
+
   const completedCount = tasks.filter((task) => task.completed).length;
   const counts = {
     all: tasks.length,
@@ -133,6 +163,13 @@ function App() {
             <h1>Task Manager</h1>
           </div>
           <div className="header-side">
+            <button
+              className="theme-toggle"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              title="Change theme"
+            >
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
             <div className="progress">
               <p className="progress-label">
                 <strong>{completedCount}</strong> of {tasks.length} done
@@ -186,6 +223,8 @@ function App() {
               onToggle={handleToggle}
               onEdit={setEditingTask}
               onDelete={setDeletingTask}
+              onReorder={handleReorder}
+              canDrag={sortBy === 'manual'}
               emptyMessage={tasks.length === 0 ? 'No tasks yet, add one above.' : 'No tasks found.'}
             />
           )}

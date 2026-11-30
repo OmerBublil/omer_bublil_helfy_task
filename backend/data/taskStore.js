@@ -1,5 +1,12 @@
 // in-memory store - everything resets when the server restarts
 
+// YYYY-MM-DD for today + n days, so the sample due dates always make sense
+function daysFromNow(n) {
+  const date = new Date();
+  date.setDate(date.getDate() + n);
+  return date.toISOString().slice(0, 10);
+}
+
 let tasks = [
   {
     id: 1,
@@ -8,6 +15,7 @@ let tasks = [
     completed: true,
     createdAt: new Date('2026-11-28T09:00:00Z'),
     priority: 'high',
+    dueDate: null,
   },
   {
     id: 2,
@@ -16,6 +24,7 @@ let tasks = [
     completed: false,
     createdAt: new Date('2026-11-28T11:30:00Z'),
     priority: 'high',
+    dueDate: daysFromNow(2),
   },
   {
     id: 3,
@@ -24,6 +33,7 @@ let tasks = [
     completed: false,
     createdAt: new Date('2026-11-29T08:15:00Z'),
     priority: 'medium',
+    dueDate: daysFromNow(-1),
   },
   {
     id: 4,
@@ -32,6 +42,7 @@ let tasks = [
     completed: false,
     createdAt: new Date('2026-11-29T14:45:00Z'),
     priority: 'low',
+    dueDate: daysFromNow(10),
   },
 ];
 
@@ -53,6 +64,7 @@ function create(data) {
     completed: false,
     createdAt: new Date(),
     priority: data.priority || 'medium',
+    dueDate: data.dueDate || null,
   };
   tasks.push(task);
   return task;
@@ -67,6 +79,7 @@ function update(id, data) {
   if (data.description !== undefined) task.description = data.description.trim();
   if (data.priority !== undefined) task.priority = data.priority;
   if (data.completed !== undefined) task.completed = data.completed;
+  if (data.dueDate !== undefined) task.dueDate = data.dueDate;
 
   return task;
 }
@@ -85,4 +98,19 @@ function toggle(id) {
   return task;
 }
 
-module.exports = { getAll, create, update, remove, toggle };
+// ids = all the task ids in the new order. returns null if they don't match
+function reorder(ids) {
+  if (ids.length !== tasks.length || new Set(ids).size !== ids.length) return null;
+
+  const newOrder = [];
+  for (const id of ids) {
+    const task = getById(id);
+    if (!task) return null;
+    newOrder.push(task);
+  }
+
+  tasks = newOrder;
+  return tasks;
+}
+
+module.exports = { getAll, create, update, remove, toggle, reorder };

@@ -2,7 +2,7 @@ const PRIORITIES = ['low', 'medium', 'high'];
 
 // used for both POST and PUT
 function validateTask(req, res, next) {
-  const { title, description, priority, completed } = req.body;
+  const { title, description, priority, completed, dueDate } = req.body;
   const errors = [];
 
   if (!title || typeof title !== 'string' || title.trim() === '') {
@@ -23,6 +23,13 @@ function validateTask(req, res, next) {
 
   if (completed !== undefined && typeof completed !== 'boolean') {
     errors.push('Completed must be true or false');
+  }
+
+  // dueDate is optional, null removes it
+  if (dueDate !== undefined && dueDate !== null) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || isNaN(Date.parse(dueDate))) {
+      errors.push('Due date must be a date in YYYY-MM-DD format');
+    }
   }
 
   if (errors.length > 0) {

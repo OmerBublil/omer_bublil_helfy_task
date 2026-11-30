@@ -33,6 +33,7 @@ The frontend is built with Vite.
 | PUT | `/api/tasks/:id` | Update a task |
 | DELETE | `/api/tasks/:id` | Delete a task |
 | PATCH | `/api/tasks/:id/toggle` | Toggle completed |
+| PUT | `/api/tasks/reorder` | Save the order after drag and drop |
 
 Task model:
 
@@ -43,9 +44,12 @@ Task model:
   description: string,     // up to 500 chars
   completed: boolean,
   createdAt: Date,
-  priority: 'low' | 'medium' | 'high'
+  priority: 'low' | 'medium' | 'high',
+  dueDate: string | null   // "YYYY-MM-DD"
 }
 ```
+
+The reorder endpoint expects all the task ids in the new order: `{ "ids": [3, 1, 2] }`.
 
 Errors are returned as `{ "error": "..." }` with status 400 (validation / bad id / invalid JSON), 404 (not found) or 500.
 
@@ -71,7 +75,11 @@ frontend/src/
 - Priority shown by color
 - Loading and error states
 - Responsive layout
-- Search and sorting (date, priority, title)
+- Search and sorting (custom order, date, priority, due date, title)
+- Due dates, highlighted when due today or overdue
+- Drag and drop to reorder (in "Custom order" mode, mouse only)
+- Dark / light theme
+- Filter, sort and theme are saved in localStorage
 
 ## Carousel
 
@@ -79,6 +87,18 @@ The carousel is in `TaskList.jsx`, without any library. It keeps the index of th
 
 It moves automatically every 4 seconds and stops on hover. There are also arrows and a pause button. If all the tasks fit on the screen, they are shown without sliding.
 
-## Notes
+## Design decisions
 
-- Data resets when the server restarts.
+- The frontend uses Vite instead of Create React App, which is no longer maintained. `npm start` still runs it on port 3000.
+- Tasks are stored in memory, so the data resets when the server restarts.
+- Search and sorting are done on the client, since all the tasks are already loaded.
+- If all the tasks fit on the screen, the carousel doesn't slide, so the same task isn't shown twice.
+- Drag and drop works only in "Custom order" mode. With another sort, the order on the screen isn't the saved order.
+- Added a `/reorder` endpoint so the order after drag and drop is saved on the server.
+
+## Time spent
+
+- Backend - about 45 minutes
+- Frontend and carousel - about 1 hour
+- README - about 30 minutes
+- Bonus features - about 1 hour
