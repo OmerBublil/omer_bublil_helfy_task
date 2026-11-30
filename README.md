@@ -102,3 +102,17 @@ It moves automatically every 4 seconds and stops on hover. There are also arrows
 - Frontend and carousel - about 1 hour
 - README - about 30 minutes
 - Bonus features - about 1 hour
+
+## Screenshots
+
+Light mode:
+
+![Light mode](screenshots/desktop-light.jpg)
+
+Dark mode:
+
+![Dark mode](screenshots/desktop-dark.jpg)
+
+Mobile:
+
+<img src="screenshots/mobile.jpg" alt="Mobile" width="300" />
